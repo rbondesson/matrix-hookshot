@@ -43,9 +43,9 @@ jobs:
     strategy:
       matrix:
         include:
-          - os: ubuntu-latest
+          - os: ubuntu-26.04
             arch: amd64
-          - os: ubuntu-24.04-arm
+          - os: ubuntu-26.04-arm
             arch: arm64
 
     runs-on: ${{ matrix.os }}
@@ -126,14 +126,11 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-
       - name: Create and push manifest
         # BuildKit can publish each architecture as an index containing attestations.
         # imagetools combines those indexes into a single multi-architecture image.
         run: |
-          docker buildx imagetools create \
-            --tag "${MATRIX_IMAGE}" \
-            "${MATRIX_IMAGE}-amd64" \
-            "${MATRIX_IMAGE}-arm64"
+          docker buildx imagetools create --tag "${MATRIX_IMAGE}" "${MATRIX_IMAGE}-amd64" "${MATRIX_IMAGE}-arm64"
+          docker buildx imagetools inspect "${MATRIX_IMAGE}"
         env:
           MATRIX_IMAGE: ${{ matrix.image }}
